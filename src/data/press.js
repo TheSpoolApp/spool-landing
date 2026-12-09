@@ -3,6 +3,18 @@
 // Organization schema's subjectOf in layout.js.
 export const PRESS_ITEMS = [
   {
+    slug: 'curb-flip-zoom-out',
+    outlet: 'Curb: Flip',
+    outletUrl: 'https://curbonline.com/',
+    title: 'Zoom Out',
+    authors: ['Madison Luick'],
+    datePublished: '2026-12-07',
+    dateDisplay: 'December 7, 2026',
+    url: 'https://curbonline.com/zoom-out/',
+    description:
+      'UW–Madison’s student magazine talks with Spool co-founder Prafull Sharma about why he built Spool and how a spoken or written check-in helps people pause before opening a distracting app.',
+  },
+  {
     slug: 'daily-cardinal-uw-alum-screen-addiction',
     outlet: 'The Daily Cardinal',
     outletUrl: 'https://www.dailycardinal.com',
