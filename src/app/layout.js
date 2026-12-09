@@ -70,11 +70,13 @@ export default function RootLayout({ children }) {
                     "https://www.instagram.com/jainam_manot/",
                     "https://www.tiktok.com/@jainam_manot"
                   ]
-                },
+                }
+              ],
+              "member": [
                 {
                   "@type": "Person",
                   "name": "Neal Shah",
-                  "jobTitle": "Co-founder",
+                  "jobTitle": "Board advisor",
                   "url": "https://www.linkedin.com/in/nealmshah/",
                   "sameAs": ["https://www.linkedin.com/in/nealmshah/"]
                 }

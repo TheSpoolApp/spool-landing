@@ -7,24 +7,25 @@ import './About.css';
 
 export const metadata = {
   title: { absolute: 'About Spool: The Team Behind the Doomscrolling App' },
-  description: 'Spool was founded by co-founders Prafull Sharma, Jainam Manot, and Neal Shah. We build AI voice check-ins that help iPhone users stop doomscrolling through awareness, not blocking.',
+  description: 'Spool was founded by Prafull Sharma and Jainam Manot. Neal Shah serves as board advisor. We build AI voice check-ins that help iPhone users stop doomscrolling through awareness, not blocking.',
   alternates: { canonical: 'https://www.thespoolapp.com/about' },
   openGraph: {
     title: 'About Spool | The Team Behind the Doomscrolling App',
-    description: 'Spool was founded by co-founders Prafull Sharma, Jainam Manot, and Neal Shah. We build AI voice check-ins that help iPhone users stop doomscrolling through awareness, not blocking.',
+    description: 'Spool was founded by Prafull Sharma and Jainam Manot. Neal Shah serves as board advisor. We build AI voice check-ins that help iPhone users stop doomscrolling through awareness, not blocking.',
     url: 'https://www.thespoolapp.com/about',
     type: 'website',
     images: [{ url: 'https://www.thespoolapp.com/og-homepage-20k.jpg', width: 1200, height: 630 }],
   },
 };
 
-const LAST_UPDATED_ISO = '2026-07-09';
-const LAST_UPDATED_DISPLAY = 'July 9, 2026';
+const LAST_UPDATED_ISO = '2026-12-08';
+const LAST_UPDATED_DISPLAY = 'December 8, 2026';
 
-const CO_FOUNDERS = [
+const TEAM = [
   {
     name: 'Prafull Sharma',
     initials: 'PS',
+    role: 'Co-founder',
     url: 'https://www.linkedin.com/in/prafull-sharma-363187168/',
     // Entity link: resolve to the same Person node his personal site publishes,
     // so Google reconciles prafullsharma.me and Spool as one connected graph.
@@ -38,12 +39,14 @@ const CO_FOUNDERS = [
   {
     name: 'Jainam Manot',
     initials: 'JM',
+    role: 'Co-founder',
     url: 'https://www.linkedin.com/in/jainam-manot/',
     sameAs: ['https://www.linkedin.com/in/jainam-manot/'],
   },
   {
     name: 'Neal Shah',
     initials: 'NS',
+    role: 'Board advisor',
     url: 'https://www.linkedin.com/in/nealmshah/',
     sameAs: ['https://www.linkedin.com/in/nealmshah/'],
   },
@@ -61,7 +64,7 @@ const personSchema = (p) => ({
   '@type': 'Person',
   ...(p.entityId ? { '@id': p.entityId } : {}),
   name: p.name,
-  jobTitle: 'Co-founder',
+  jobTitle: p.role,
   url: p.entityUrl || p.url,
   ...(p.sameAs ? { sameAs: p.sameAs } : {}),
 });
@@ -71,14 +74,15 @@ const aboutSchema = {
   '@type': 'AboutPage',
   url: 'https://www.thespoolapp.com/about',
   name: 'About Spool',
-  description: 'Spool was founded by co-founders Prafull Sharma, Jainam Manot, and Neal Shah. Spool uses AI voice check-ins to help iPhone users stop doomscrolling.',
+  description: 'Spool was founded by Prafull Sharma and Jainam Manot. Neal Shah serves as board advisor. Spool uses AI voice check-ins to help iPhone users stop doomscrolling.',
   dateModified: LAST_UPDATED_ISO,
   mainEntity: {
     '@type': 'Organization',
     '@id': 'https://www.thespoolapp.com/#spool',
     name: 'Spool',
     url: 'https://www.thespoolapp.com',
-    founder: CO_FOUNDERS.map(personSchema),
+    founder: TEAM.filter((p) => p.role === 'Co-founder').map(personSchema),
+    member: TEAM.filter((p) => p.role === 'Board advisor').map(personSchema),
   },
 };
 
@@ -117,7 +121,7 @@ export default function AboutPage() {
 
           <h2>The team</h2>
           <p>
-            Spool was founded in 2024 by co-founders Prafull Sharma, Jainam Manot, and Neal Shah.
+            Spool was founded in 2024 by Prafull Sharma and Jainam Manot. Neal Shah serves as board advisor.
             The team is based in the United States and ships iPhone-first.
           </p>
           <p>
@@ -130,11 +134,11 @@ export default function AboutPage() {
           </p>
 
           <div className="about-team">
-            {CO_FOUNDERS.map((p) => (
+            {TEAM.map((p) => (
               <div key={p.name} className="about-team-card">
                 <div className="about-avatar" aria-hidden="true">{p.initials}</div>
                 <h3>{p.name}</h3>
-                <p className="about-team-role">Co-founder</p>
+                <p className="about-team-role">{p.role}</p>
                 <a className="about-team-link" href={p.url} rel="author noopener" target="_blank">
                   LinkedIn →
                 </a>
