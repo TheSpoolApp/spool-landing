@@ -92,7 +92,7 @@ const ScrollHero = () => {
                             Say why before you scroll
                         </h1>
                         <p className="hero-tagline">Spool&apos;s 5-second voice check-in helps you stop doomscrolling on your phone. Users cut their screen time 80% in the first week, on average.</p>
-                        <StoreBadges appStoreUrl={downloadUrl} showAndroidBadge />
+                        <StoreBadges appStoreUrl={downloadUrl} />
                         <aside className="hero-excuses-badge">
                             <span>26k+ excuses recorded</span>
                         </aside>
