@@ -14,7 +14,7 @@ const PrivacyPolicyPage = () => {
 
         <p className="privacy-intro">At Spool, we believe your privacy is fundamental. This Privacy Policy explains how we collect, use, and protect your information when you use our app and services.</p>
 
-        <p className="privacy-effective-date">Last Updated: October 12, 2026</p>
+        <p className="privacy-effective-date">Last updated December 18, 2026</p>
         <p>This policy covers Spool on iOS and Android. Apple-specific tracking and refund information applies to iOS; Android-specific information is described below.</p>
 
         <nav className="privacy-quick-links" aria-label="Privacy quick links">
@@ -40,7 +40,7 @@ const PrivacyPolicyPage = () => {
             <li><strong>Performance Data:</strong> Crash reports and performance metrics to ensure app reliability</li>
           </ul>
 
-          <h3>Advertising & Device Identifiers</h3>
+          <h3>Advertising & Device Identifiers on iOS</h3>
           <p>If you grant permission through Apple's App Tracking Transparency prompt (see Section 3), we also collect:</p>
           <ul>
             <li><strong>Device Identifier (IDFA):</strong> Your device's Identifier for Advertisers, used to measure and attribute app installs and in-app events</li>
@@ -57,7 +57,8 @@ const PrivacyPolicyPage = () => {
             <li><strong>Camera and exercise:</strong> Mirror displays a local camera preview; exercise features analyze camera images on your device using Google ML Kit. Spool does not upload those images or pose coordinates. Earned minutes and completion records may be saved to your account. ML Kit also collects installation identifiers and technical information, such as device, app, performance and error data, to operate and improve its services.</li>
             <li><strong>Friends:</strong> If you use friend features, the email address you search for, friend requests and relationships are processed through Firebase. Adding or accepting friends lets those friends access permitted profile and reflection history, including reason text and app names. Spool does not read your device's address book.</li>
             <li><strong>Focus Web:</strong> Websites opened inside Spool receive browsing requests and information you enter or choose to upload. Spool applies supported filters and navigation controls inside this browser. Site sign-in, cookies and user-approved camera, microphone or file sharing are subject to the site's own privacy practices. Local camera processing described above does not apply to media you choose to share with a website.</li>
-            <li><strong>Subscriptions and support:</strong> Google Play and RevenueCat process subscription and transaction information, with your Spool account identifier used to connect access to your account. External support services receive the messages and information you submit to them. Their privacy policies also apply.</li>
+            <li><strong>Subscriptions and support:</strong> Google Play and RevenueCat process subscription and transaction information, with your Spool account identifier used to connect access to your account. RevenueCat may estimate your country from your IP address for subscription reporting when store information is unavailable. External support services receive the messages and information you submit to them. Their privacy policies also apply.</li>
+            <li><strong>Optional ad measurement.</strong> We use your age answer to decide whether to offer this choice. The separate age range you select for ad measurement stays on this device. See <a href="#android-measurement">ad measurement on Android</a> for what we share and how to turn it off.</li>
           </ul>
           <p>You can disable Spool's Accessibility service and Usage Access in Android Settings, and revoke microphone or camera permissions through Android's app permissions. Features that require those permissions will no longer work until you enable them again.</p>
         </section>
@@ -78,13 +79,19 @@ const PrivacyPolicyPage = () => {
         <section>
           <h2>3. Tracking & Advertising</h2>
 
-          <h3>App Tracking Transparency (ATT)</h3>
+          <h3 id="android-measurement">Optional ad measurement on Android</h3>
+          <p>If you tell us you’re 18 or older, you may be offered the choice to help us understand which ads lead to app opens and paid subscriptions. Measurement is off by default. You can decline and still use Spool, subscribe or restore your purchases.</p>
+          <p>If you allow measurement, Spool shares app opens, your Android advertising ID, an installation ID, IP address and device details with Meta. Meta may match those events to ads you saw or clicked across apps and websites to help us measure and improve our advertising.</p>
+          <p>At your first eligible checkout before sign-in, Spool may send your Android advertising ID to RevenueCat to link it to your subscription. If you then create a new Spool account, we may continue that link on your new account. RevenueCat may send Meta your advertising ID, a coded customer ID, product, order reference, payment time, amount and currency when you first pay. This includes a free trial that becomes paid while Spool is closed.</p>
+          <p>We respect your Android advertising ID choices. In Spool, choose <strong>Turn off ad measurement</strong> where you opted in or in Settings. This stops new app-open reports and asks RevenueCat to remove the advertising ID we linked. If removal is pending, reopen Spool when connected and choose <strong>Retry removing ad measurement</strong>. A payment report may still be sent while removal is pending. Turning this off does not recall information already sent or cancel your subscription.</p>
+
+          <h3>App Tracking Transparency on iOS (ATT)</h3>
           <p>The first time it is relevant, Spool presents Apple's App Tracking Transparency (ATT) prompt asking for your permission to track. We only access your device advertising identifier (IDFA) and share data for cross-app advertising measurement <strong>if you grant this permission</strong>. If you decline, we do not access the IDFA or use it for advertising attribution.</p>
 
-          <h3>Cross-App & Cross-Website Tracking for Ad Measurement</h3>
+          <h3>Cross-App & Cross-Website Tracking for Ad Measurement on iOS</h3>
           <p>When you grant permission, we use the IDFA together with mobile measurement and advertising partners to understand which ads led to app installs and which product interactions and purchases followed. To do this, product-interaction and purchase events are shared with our advertising partners for advertising measurement and optimization. This activity may involve tracking you across apps and websites owned by other companies, as reflected in our Apple App Privacy label.</p>
 
-          <h3>How to Opt Out</h3>
+          <h3>How to Opt Out on iOS</h3>
           <ul>
             <li><strong>At the prompt:</strong> Select "Ask App Not to Track" when the ATT prompt appears.</li>
             <li><strong>Anytime in Settings:</strong> Go to <strong>iOS Settings → Privacy & Security → Tracking</strong> and turn off tracking for Spool (or disable "Allow Apps to Request to Track" for all apps).</li>
@@ -94,14 +101,14 @@ const PrivacyPolicyPage = () => {
         </section>
 
         <section>
-          <h2>4. Third-Party Service Providers</h2>
-          <p>We work with trusted third parties who process data on our behalf to operate, secure, and improve Spool and to measure our advertising. These providers are permitted to use your information only to perform services for us. We encourage you to review their privacy policies:</p>
+          <h2>4. Service Providers and Advertising Partners</h2>
+          <p>We use service providers to operate, secure and improve Spool. We work with advertising partners to measure our campaigns as described in Section 3. The links below explain how each provider or partner handles data.</p>
           <ul>
-            <li><strong>AppsFlyer</strong> — mobile measurement and attribution (device identifiers, install and in-app events). <a href="https://www.appsflyer.com/legal/services-privacy-policy/" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
+            <li><strong>AppsFlyer (iOS)</strong> — mobile measurement and attribution (device identifiers, install and in-app events). <a href="https://www.appsflyer.com/legal/services-privacy-policy/" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
             <li><strong>Meta (Facebook)</strong> — advertising attribution and optimization (product-interaction and purchase events). <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
             <li><strong>Firebase (Google)</strong> — authentication (information provided through your chosen sign-in method) and database. <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">Firebase Privacy</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a></li>
             <li><strong>OpenAI</strong> — online analysis of submitted reflections and context, and generated insights. <a href="https://openai.com/policies/privacy-policy/" target="_blank" rel="noopener noreferrer">Privacy Policy</a> · <a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noopener noreferrer">API data controls</a></li>
-            <li><strong>RevenueCat</strong> — subscription and purchase management. <a href="https://www.revenuecat.com/privacy/" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
+            <li><strong>RevenueCat</strong> — subscription and purchase management and, with your permission, ad measurement. <a href="https://www.revenuecat.com/privacy/" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
             <li><strong>PostHog</strong> — product analytics and session replay. <a href="https://posthog.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
             <li><strong>Google ML Kit (Android)</strong> — on-device camera analysis and associated technical diagnostics. <a href="https://developers.google.com/ml-kit/android-data-disclosure" target="_blank" rel="noopener noreferrer">Android data disclosure</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a></li>
           </ul>
@@ -130,7 +137,7 @@ const PrivacyPolicyPage = () => {
             <li><strong>Access:</strong> Request a copy of your personal information</li>
             <li><strong>Update:</strong> Correct any inaccurate information</li>
             <li><strong>Delete:</strong> Request deletion of your account and data</li>
-            <li><strong>Opt-out of Tracking:</strong> Decline or withdraw tracking permission at any time via the ATT prompt or iOS Settings (see Section 3)</li>
+            <li><strong>Ad measurement.</strong> In Spool on Android, choose Turn off ad measurement in Settings. On iOS, use the ATT prompt or iOS Settings. See Section 3 for details.</li>
             <li><strong>Opt-out of Marketing:</strong> Unsubscribe from marketing communications</li>
           </ul>
           <h3 id="delete-account">Delete your Spool account and data</h3>
@@ -148,6 +155,7 @@ const PrivacyPolicyPage = () => {
             <li><strong>Core account data:</strong> We keep account data while your account is active. Successful in-app deletion removes your Firebase authentication account and selected account data. On Android this includes your profile and questionnaire answers, saved reflections, walk-away history, insights, friend relationships and friend requests. The app also attempts to clear the account's saved questionnaire and pending reflections from that device; it reports a cleanup error if local removal fails. Additional data outside this flow can require manual cleanup.</li>
             <li><strong>Deletion-request records:</strong> A cleanup request containing your account identifier, email address, display name, request time and processing status can remain after account deletion so outstanding cleanup can be handled. These records have no configured automatic expiry and remain until separately removed; a fixed manual retention period has not been established in this policy.</li>
             <li><strong>Separately held billing and privacy records:</strong> Subscription, purchase, refund and consent records support billing, refund assessment and the record of your privacy choices. Spool's separate subscription-analytics and refund records have no configured automatic expiry. They require separate review and removal; we have not established a fixed retention period here. Deleting the Firebase account does not automatically remove records from RevenueCat, Apple or Google Play. The stores may keep transaction records under their own legal and accounting requirements.</li>
+            <li><strong>Android ad measurement.</strong> Spool stores your choice, coded identifiers and any pending removal on this device. Removing the advertising ID from RevenueCat does not erase billing records or prior events held by Meta. Contact us to ask about retention or deletion of those records.</li>
             <li><strong>Service and security logs:</strong> Our current Google Cloud service-log retention is <strong>30 days</strong>; required audit logs are retained for <strong>400 days</strong>. These logs support troubleshooting, security and auditing and may include information from online requests. Account deletion does not immediately erase these separate logs.</li>
             <li><strong>Firestore version history:</strong> The current database retains prior versions for <strong>one hour</strong>. Extended point-in-time recovery and scheduled Firestore backups are not enabled. This version-history period does not set a deletion deadline for live records or copies held by other services.</li>
             <li><strong>OpenAI processing:</strong> OpenAI's <a href="https://developers.openai.com/api/docs/guides/your-data">published API data controls</a> describe abuse-monitoring logs, potentially including submitted content, retained by default for up to <strong>30 days</strong>, with longer retention possible for legal or safety reasons. We do not promise zero retention or that deleting your Spool account erases those logs.</li>
