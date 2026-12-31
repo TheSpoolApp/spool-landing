@@ -143,10 +143,12 @@ export default function ReleasesPage() {
             ? `${current.releaseDate} · not released`
             : `${current.releaseDate} → ${current.liveUntil || 'now'}`,
         },
+        { label: 'Build', value: current.build },
         { label: 'flow_version', value: current.flowVersions },
         { label: 'Cohorts', value: current.cohorts },
         { label: 'Paywall', value: current.paywall },
         { label: 'Pricing', value: current.pricing },
+        { label: 'Commits', value: current.commitCount },
       ].filter(f => f.value && f.value !== '—')
     : [];
 
@@ -243,7 +245,7 @@ export default function ReleasesPage() {
               <span className="rel-nav-dates">
                 {isMainSnapshot(r)
                   ? `${r.releaseDate.slice(5)} · not released`
-                  : `${r.releaseDate.slice(5)} → ${r.liveUntil ? r.liveUntil.slice(5) : 'now'}`}
+                  : `${r.releaseDate.slice(5)} → ${r.liveUntil?.replace(/^\d{4}-/, '') || 'now'}`}
               </span>
               <span className="rel-nav-headline">{r.headline}</span>
             </button>
@@ -280,13 +282,9 @@ export default function ReleasesPage() {
               {facts.map(f => (
                 <div key={f.label} className="rel-fact">
                   <dt>{f.label}</dt>
-                  <dd>{inlineMd(f.value)}</dd>
+                  <dd>{inlineMd(String(f.value))}</dd>
                 </div>
               ))}
-              <div className="rel-fact">
-                <dt>Commits</dt>
-                <dd>{current.commitCount}</dd>
-              </div>
             </dl>
 
             {current.sections.map(s => (

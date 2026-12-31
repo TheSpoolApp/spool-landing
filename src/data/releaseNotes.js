@@ -5,9 +5,6 @@
 // Claude chats that compare RevenueCat / PostHog / onboarding-funnel data
 // across app versions. Every copy is self-contained: preamble + mapping table
 // + data quirks + the selected release notes.
-//
-// PLACEHOLDER: RELEASES entries are being generated from iOS git history.
-// Shape is final; content is filled in by the mining pass.
 
 // ---------------------------------------------------------------------------
 // Standing preamble prepended to every copy, so a fresh Claude chat has the
@@ -15,22 +12,21 @@
 // ---------------------------------------------------------------------------
 export const CLAUDE_PREAMBLE = `# Spool — App Version Context Pack
 
-Spool is an iOS screen-time app: users set app-blocking schedules, and to unlock
-a blocked app they must give a spoken "excuse" (voice check-in) that the app
-evaluates. Subscription business (RevenueCat), product analytics in PostHog,
-onboarding funnel data in Firebase/Firestore, custom dashboards at
-thespoolapp.com/analytics.
+Spool helps people limit screen time on iOS. They can schedule blocks and
+request extra time by speaking or typing a reason.
+RevenueCat tracks subscriptions, PostHog records product events and Firestore
+stores onboarding data. The dashboards are at thespoolapp.com/analytics.
 
 How to join data sources to app versions:
 - **RevenueCat**: key on \`app_version\` (marketing version, e.g. "4.18") and the
   release-date windows in the mapping table below.
 - **PostHog**: events carry \`app_version\` and (during onboarding)
   \`flow_version\` / \`flow_cohort\` properties.
-- **Onboarding funnel dashboard**: sessions are bucketed by \`flow_version\`
-  (explicit v1–v6, v10, and v14 tabs), NOT by app version — use the mapping table to
-  translate.
-- A released version's "live window" runs from its release date until the next
-  version's release date; adoption is gradual (users update over days).
+- The **onboarding funnel** groups sessions by \`flow_version\`. Multiple app
+  versions can share the same onboarding flow. Check the app build as well.
+- This table covers selected releases. Some versions between August and December
+  are missing. Use the recorded app version for that period and allow for people
+  updating at different times.
 - An entry labeled **MAIN** is a merged-code snapshot, not an App Store release.
   Do not assign production traffic to it until its actual release date is known.
 
@@ -46,8 +42,8 @@ export const DATA_QUIRKS_MD = `### Known data quirks (read before analyzing)
   Current PostHog \`onboarding_step_viewed\` instead fires on **entry** and its
   \`time_on_previous_step_ms\` describes the screen just left. Do not apply
   Firestore exit semantics to the PostHog event.
-- The onboarding screen named \`sky_paywall\` renders **JourneyPaywallView**
-  (\`paywall_type: "journey"\`) in recent versions — the name is historical.
+- The onboarding funnel uses \`journey_paywall\` in v17 and v18. Older flows
+  used \`sky_paywall\` even when they displayed the Journey paywall.
 - In the v5 build, \`flow_version\` is always 5 (the commitment-ritual branch
   was unconditionally on).
 - **flow_version 6 appeared in production but not in git.** Git history renumbered
@@ -58,12 +54,12 @@ export const DATA_QUIRKS_MD = `### Known data quirks (read before analyzing)
   dashboard's "v6" tab deliberately folds \`flow_version === 6 || 9\`.
 - Other flow_version facts: 1 and 7 never existed; 8 = \`focus_web_apps_v8\`
   (~1 day, dev-scale sample); 9 = \`personal_plan_reveal_v9\`; 10 =
-  \`post_purchase_journey_v10\` (current live 4.27 release). A resume keeps its
+  \`post_purchase_journey_v10\` (4.27). A resume keeps its
   persisted assignment; only a resume without a valid stored assignment falls
   back to 5 / \`legacy_resume_pre_demo_v5\` and legitimately starts post-paywall.
   14 = \`prayer_lock_carousel_v14\`, introduced in the 4.30 main snapshot and
-  retained by the current unreleased 4.32 main snapshot. Direct signed-in
-  device setup uses 14 / \`existing_account_setup_v14\`.
+  retained in the 4.32 main snapshot. Its signed-in setup cohort was
+  \`existing_account_setup_v14\`. The December builds use flow 18.
   **Prefer \`flow_cohort\` for cohorting.**
 - Two \`flow_version\` fields can disagree in PostHog: the super property is the
   app-build constant stamped on every event; the per-event onboarding field is
@@ -71,9 +67,8 @@ export const DATA_QUIRKS_MD = `### Known data quirks (read before analyzing)
 - v1-era onboarding sessions have **no** \`flow_version\` field at all.
 - Multiple TestFlight/App Store builds share \`app_version\` 4.21 (at least 8
   builds, 2026-07-07 → 07-24+) — split by date range or \`app_build\` (which
-  only exists as an event property from 2026-07-18). An uncommitted
-  \`MARKETING_VERSION → 4.27\` edit became the current live release; use the
-  4.27 boundary below for new production comparisons.
+  only exists as an event property from 2026-07-18). Keep TestFlight activity
+  separate from App Store activity when comparing later builds too.
 - \`name_collection\` and \`create_account\` are conditional screens with low
   traffic by design; low counts there are not dropoff.
 `;
@@ -95,25 +90,23 @@ export const MAPPING_NOTES_MD = `### Cross-version joining notes
   it). It was dominant in live traffic as of late Jul 2026.
 - \`8\` — Jul 20 (\`focus_web_apps_v8\`, ~1 day) · \`9\` — Jul 21
   (\`personal_plan_reveal_v9\`; **identical flow to 6**) · \`10\` —
-  current live 4.27 release (\`post_purchase_journey_v10\`). A resumed attempt
+  4.27 (\`post_purchase_journey_v10\`). A resumed attempt
   keeps its persisted version/cohort; only a resume without a valid stored
   assignment falls back to \`5\` / \`legacy_resume_pre_demo_v5\`.
-- \`14\` — introduced in the 4.30 merged-main snapshot and retained by current
-  4.32 main. Fresh acquisition attempts use \`prayer_lock_carousel_v14\`; direct
-  signed-in device setup uses \`existing_account_setup_v14\`; assigned resumes
-  keep their persisted cohort, with 5 reserved for the unassigned legacy
-  fallback. Main snapshots are not production traffic until an App Store build
-  actually ships.
+- \`14\` — the 4.30 and 4.32 snapshots used \`prayer_lock_carousel_v14\` and
+  \`existing_account_setup_v14\`.
+- \`17\` — \`welcome_name_optional_chat_v17\`.
+- \`18\` — separate new starts (\`transformation_story_v18\`) from signed-in
+  setup (\`existing_account_setup_v18\`). Returning users keep their saved
+  assignment. A legacy resume with no assignment can use flow 5.
 - The only randomized A/B ever was \`ab_showVideoIntro\` (introduced 2026-03-17
   → removed in the 2026-04-05 Monster push; Group A won and the field is a
   constant \`true\` afterwards).
 
 **Paywall identity rules:**
-- Onboarding screen 10.5 has been named \`sky_paywall\` since 2026-03-17 and was
-  never renamed, but the rendered view changed: **before 4.18 it is the real Sky
-  paywall (\`paywall_type: "sky"\`); from 4.18 (May 17) it is
-  \`JourneyPaywallView\` (\`paywall_type: "journey"\`)**. Join on \`paywall_type\`,
-  never on \`screen_name\` alone.
+- Use \`paywall_type\` to compare paywalls across versions. Before 4.18 the
+  onboarding screen \`sky_paywall\` displayed Sky. Starting with 4.18 it
+  displayed Journey. Later flows use \`journey_paywall\` for that screen.
 - From 4.18 onward \`paywall_type: "sky"\` means the expired/win-back paywall
   (existing users), \`"journey"\` means new-user onboarding.
 - After 2026-07-17: \`plan: "weekly"\` = new-user Journey purchases;
@@ -143,6 +136,12 @@ export const MAPPING_NOTES_MD = `### Cross-version joining notes
 // All *Md fields are markdown strings. liveUntil: null means "current" for a
 // released entry; stage: "main" means a merged-code snapshot not yet released.
 // ---------------------------------------------------------------------------
+const DECEMBER_ONBOARDING = {
+  flowVersions: '18 · saved assignment on resume',
+  cohorts: '`transformation_story_v18` (new users) · `existing_account_setup_v18` (signed-in setup)',
+  paywall: '`journey_paywall` for new users',
+};
+
 const ENTRIES = [
   {
     version: '3.0',
@@ -673,7 +672,7 @@ Jul 20–22: the biggest onboarding rewrite of the era — three new early scree
   {
     version: '4.27',
     releaseDate: '2026-08-05',
-    liveUntil: null,
+    liveUntil: 'unknown',
     commitCount: 47,
     headline: 'Exercise unlocks, Snapchat, clearer blocking state, and retention repairs',
     flowVersions: '10 / `post_purchase_journey_v10` for new attempts · persisted assignment on resume · 5 / `legacy_resume_pre_demo_v5` only for unassigned legacy resumes',
@@ -683,7 +682,7 @@ Jul 20–22: the biggest onboarding rewrite of the era — three new early scree
     sections: [
       {
         title: 'Summary',
-        md: `4.27 is the **current live release**. It covers 47 commits after the Jul 24 boundary documented in 4.21.
+        md: `4.27 launched on August 5, 2026. It covers 47 commits after the Jul 24 boundary documented in 4.21.
 
 The product gained two camera-based intervention styles: **Push-Ups and Squats**, each granting one minute per completed rep. The in-Spool app hub added **Snapchat** alongside Instagram, YouTube, and X, with controls that preserve chat/camera while hiding Spotlight and Stories. Public language now calls this surface **Apps** and explains that the cleaner experience happens inside Spool while regular installed apps remain unchanged; internal \`FocusWeb\` types, storage keys, and analytics event names stay stable.
 
@@ -715,7 +714,7 @@ Home now exposes a truthful blocking-status badge (on now, starts later, or off)
       },
       {
         title: 'Data quirks',
-        md: `- **4.27 is live.** Use 2026-08-05 as its production boundary and segment earlier 4.21 traffic separately.
+        md: `- Use 2026-08-05 as its production boundary and segment earlier 4.21 traffic separately.
 - The Thread number on Home changes source by default: 4.27 uses approved requested minutes, while older builds used observed blocked-app Screen Time. The optional Settings switch restores the old display only; unlock enforcement never changes. Segment before comparing Thread percentages across versions.
 - Churn-save users are a rescue cohort, not ordinary paid conversion. The free week applies only to eligible weekly/monthly cancellers and begins at the next billing event; yearly and already-promotional access are excluded.
 - Push-Up/Squat availability and completion depend on camera permission plus on-device pose detection. Do not interpret low use as rejection without separating permission denial, setup failure, abandonment, and completed sessions.
@@ -738,7 +737,7 @@ Home now exposes a truthful blocking-status badge (on now, starts later, or off)
     sections: [
       {
         title: 'Summary',
-        md: `4.30 is a **merged-main snapshot, not an App Store release**. This entry describes main at \`84e7cbe\` on 2026-08-24 and covers 25 product-history commits from the reconciled 4.27 cutoff through the latest product merge; the final two main commits only rewrite the internal README. Keep 4.27 as the current production boundary until App Store Connect or RevenueCat confirms a real 4.30 first-live date.
+        md: `4.30 is a **merged-main snapshot, not an App Store release**. This entry describes main at \`84e7cbe\` on 2026-08-24 and covers 25 product-history commits from the reconciled 4.27 cutoff through the latest product merge; the final two main commits only rewrite the internal README.
 
 The headline changes are a shorter transformation-first onboarding for new installs, AssemblyAI live voice transcription throughout the real excuse paths, eight collectible Home rooms, polished exercise interventions, and end-to-end acquisition/subscription attribution. The marketing version on main is 4.30; the repository's unchanged internal build number is not reliable App Store metadata.`,
       },
@@ -788,7 +787,7 @@ The headline changes are a shorter transformation-first onboarding for new insta
     sections: [
       {
         title: 'Summary',
-        md: `4.32 is a **merged-main snapshot, not an App Store release**. It describes product main at \`688274c\` on 2026-08-25 and covers four non-merge product commits after the 4.30 snapshot: Facebook Focus Web navigation, safer internal onboarding diagnostics, the Screen Time authorization repair, and current v14 funnel analytics. Merge and task-documentation commits are excluded from the count. Keep 4.27 as the production boundary until App Store Connect or RevenueCat confirms a later build is live.
+        md: `4.32 is a **merged-main snapshot, not an App Store release**. It describes product main at \`688274c\` on 2026-08-25 and covers four non-merge product commits after the 4.30 snapshot: Facebook Focus Web navigation, safer internal onboarding diagnostics, the Screen Time authorization repair, and current v14 funnel analytics. Merge and task-documentation commits are excluded from the count.
 
 Main's marketing version is 4.32 and its repository build number is 4.1. No iOS binary or TestFlight build is implied by this Git snapshot; distribution still requires a signed Xcode archive and App Store Connect upload.`,
       },
@@ -815,10 +814,58 @@ Main's marketing version is 4.32 and its repository build number is 4.1. No iOS 
       },
       {
         title: 'Data quirks & release gates',
-        md: `- **Do not use 2026-08-25 as a production boundary.** It is a Git main snapshot; 4.27 remains the only confirmed live release in this table.
+        md: `- **Do not use 2026-08-25 as a production boundary.** The date records a Git snapshot.
 - \`existing_account_setup_v14\` starts at post-purchase device setup and did not see the acquisition carousel or paywall. Analyze it separately from \`prayer_lock_carousel_v14\` rather than treating early-screen absence as dropoff.
 - FamilyControls remains a physical-device boundary. Before distribution, verify first grant, deny then retry, restricted/error copy, and revocation while Choose Apps is open or backgrounded.
 - A TestFlight upload still requires a usable Apple Distribution identity, enough archive disk space, an unused App Store Connect build number, and manual Xcode Organizer distribution.`,
+      },
+    ],
+  },
+  {
+    // Apple US lookup for app 6749428484 reported 2026-12-27T08:11:38Z.
+    version: '5.6.7',
+    build: 43,
+    releaseDate: '2026-12-27',
+    liveUntil: null,
+    headline: 'Full-width Rules on iPad and a fix for install reporting',
+    ...DECEMBER_ONBOARDING,
+    sections: [
+      {
+        title: 'What changed',
+        md: `- On iPad, Rules opens across the full screen. Previously, a blank pane could hide your schedules.
+- Spool corrected how it counts installs when you allow tracking.`,
+      },
+    ],
+  },
+  {
+    // Four non-merge product commits from 5.6.7 (09d04e9) through a001f7c.
+    version: '5.6.8',
+    build: 46,
+    commitCount: 4,
+    stage: 'main',
+    releaseDate: '2026-12-31',
+    liveUntil: null,
+    headline: 'A single reply to extra-time requests, clearer block screens and setup haptics',
+    ...DECEMBER_ONBOARDING,
+    sections: [
+      {
+        title: 'Extra time',
+        md: `When you ask for more time by voice or text, Spool can show a similar reason from your past requests alongside its reply. If the match takes too long, Spool shows the reply without it and leaves it in place.`,
+      },
+      {
+        title: 'Blocked apps and websites',
+        md: `Darker text on a light background makes the message easier to read, including the instructions after you tap **State your case**.`,
+      },
+      {
+        title: 'Setup',
+        md: `- A light tap confirms your choice when you pick an answer, adjust your hours or continue to the next step. Feedback builds as you hold to confirm and stops if you lift your finger.
+- Fixed a bug that could skip the next question if you tapped **Continue** twice.`,
+      },
+      {
+        title: 'Comparing builds',
+        md: `- Build 44 improved how Instagram filters suggested and sponsored posts inside Spool. When a whole batch is hidden, Spool explains why the feed looks empty.
+- Build 45 updated how Spool counts installs when you allow tracking.
+- Build 46 adds the reply, block screen and setup changes. Use the build number to separate these versions in TestFlight. They share onboarding flow 18.`,
       },
     ],
   },
@@ -845,11 +892,13 @@ export function mappingTableMarkdown() {
 }
 
 export function releaseMarkdown(r) {
+  const build = r.build ? ` · Build ${r.build}` : '';
+  const commits = r.commitCount == null ? '' : ` · ${r.commitCount} commits`;
   const lines = [
     `## Version ${r.version} — ${r.headline}`,
     r.stage === 'main'
-      ? `- Main snapshot: ${r.releaseDate} · Not yet released · ${r.commitCount} commits`
-      : `- Released: ${r.releaseDate} · Live until: ${r.liveUntil || 'current'} · ${r.commitCount} commits`,
+      ? `- Main snapshot: ${r.releaseDate}${build} · Not yet released${commits}`
+      : `- Released: ${r.releaseDate}${build} · Live until: ${r.liveUntil || 'current'}${commits}`,
   ];
   if (r.flowVersions) lines.push(`- Onboarding flow_version(s): ${r.flowVersions}${r.cohorts ? ` · Cohorts: ${r.cohorts}` : ''}`);
   if (r.paywall) lines.push(`- Paywall: ${r.paywall}${r.pricing ? ` · Pricing: ${r.pricing}` : ''}`);

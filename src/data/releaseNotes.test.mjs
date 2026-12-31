@@ -24,19 +24,36 @@ function contrastWithWhite(hex) {
   return 1.05 / (luminance + 0.05);
 }
 
-test('4.32 is the newest merged-main snapshot, not the current live release', () => {
-  const snapshot = dataModule.RELEASES[0];
+test('December notes distinguish the new iOS build from the public version', () => {
+  const [snapshot, live] = dataModule.RELEASES;
+  assert.equal(snapshot.version, '5.6.8');
+  assert.equal(snapshot.build, 46);
+  assert.equal(snapshot.commitCount, 4);
+  assert.equal(snapshot.stage, 'main');
+  assert.equal(snapshot.releaseDate, '2026-12-31');
+  assert.equal(live.version, '5.6.7');
+  assert.equal(live.build, 43);
+  assert.equal(live.releaseDate, '2026-12-27');
+  assert.deepEqual(
+    dataModule.RELEASES.filter(r => !r.liveUntil && r.stage !== 'main'),
+    [live],
+  );
+  for (const record of [snapshot, live]) {
+    assert.match(record.flowVersions, /18/);
+    assert.match(record.cohorts, /transformation_story_v18/);
+    assert.match(record.cohorts, /existing_account_setup_v18/);
+    assert.match(record.paywall, /journey_paywall/);
+  }
+});
+
+test('4.32 remains a historical merged-main snapshot', () => {
+  const snapshot = dataModule.RELEASES.find(r => r.version === '4.32');
   assert.equal(snapshot.version, '4.32');
   assert.equal(snapshot.stage, 'main');
   assert.equal(snapshot.releaseDate, '2026-08-25');
   assert.equal(snapshot.commitCount, 4);
   assert.match(snapshot.flowVersions, /14 \/ `prayer_lock_carousel_v14`/);
   assert.match(snapshot.flowVersions, /`existing_account_setup_v14`/);
-
-  const currentLive = dataModule.RELEASES.filter(
-    release => !release.liveUntil && release.stage !== 'main',
-  );
-  assert.deepEqual(currentLive.map(release => release.version), ['4.27']);
 });
 
 test('copy payloads label the main snapshot without inventing a live window', () => {
@@ -46,16 +63,35 @@ test('copy payloads label the main snapshot without inventing a live window', ()
 
   assert.match(mapping, /\| 4\.32 \| 2026-08-25 \(main snapshot\) \| not released \|/);
   assert.match(mapping, /\| 4\.30 \| 2026-08-24 \(main snapshot\) \| not released \|/);
-  assert.match(mapping, /\| 4\.27 \| 2026-08-05 \| current \|/);
-  assert.match(notes, /Main snapshot: 2026-08-25 · Not yet released · 4 commits/);
+  assert.match(mapping, /\| 4\.27 \| 2026-08-05 \| unknown \|/);
+  assert.match(mapping, /\| 5\.6\.7 \| 2026-12-27 \| current \|/);
+  assert.match(mapping, /\| 5\.6\.8 \| 2026-12-31 \(main snapshot\) \| not released \|/);
+  assert.match(notes, /Main snapshot: 2026-12-31 · Build 46 · Not yet released/);
+  assert.match(dataModule.releaseMarkdown(dataModule.RELEASES.find(r => r.version === '4.32')),
+    /Main snapshot: 2026-08-25 · Not yet released · 4 commits/);
   assert.doesNotMatch(notes, /Live until: current/);
 });
 
+test('notes can be copied separately or with the release history', () => {
+  const [snapshot, live] = dataModule.RELEASES;
+  const notes = dataModule.buildCopyText([snapshot], { includePreamble: false });
+  assert.match(notes, /similar reason/);
+  assert.match(notes, /State your case/);
+  assert.match(notes, /light tap/);
+  assert.match(notes, /skip the next question if you tapped \*\*Continue\*\* twice/);
+  assert.doesNotMatch(notes, /App Version Context Pack|Live until|undefined/);
+  const combined = dataModule.buildCopyText([snapshot, live]);
+  assert.ok(combined.indexOf('## Version 5.6.7') < combined.indexOf('## Version 5.6.8'));
+  assert.match(combined, /Build 43 · Live until: current/);
+  assert.match(combined, /Build 46 · Not yet released/);
+  assert.doesNotMatch(combined, /undefined|current live 4\.27/);
+});
+
 test('release context preserves assigned resumers and treats v5 as a fallback', () => {
-  const currentLive = dataModule.RELEASES.find(release => release.version === '4.27');
+  const v427 = dataModule.RELEASES.find(release => release.version === '4.27');
   const snapshot = dataModule.RELEASES.find(release => release.version === '4.32');
 
-  assert.match(currentLive.flowVersions, /persisted assignment on resume/);
+  assert.match(v427.flowVersions, /persisted assignment on resume/);
   assert.match(snapshot.flowVersions, /only for unassigned legacy resumes/);
   assert.match(snapshot.cohorts, /existing_account_setup_v14/);
   assert.match(dataModule.DATA_QUIRKS_MD, /only a resume without a valid stored assignment falls/);
